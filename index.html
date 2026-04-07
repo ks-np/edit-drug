@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>จัดการรายการยา</title>
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500&display=swap" rel="stylesheet">
+
+  <style>
+    .header {
+      display: flex;
+      align-items: center;
+      padding: 12px 16px;
+      background: white;
+      position: sticky;
+      top: 0;
+    }
+
+    body {
+      font-family: 'Prompt', sans-serif;
+      margin: 0;
+      background: #f5f6fa;
+      -webkit-tap-highlight-color: transparent;
+      font-weight: 400;
+      letter-spacing: 0.2px;
+    }
+
+    /* 📱 container แบบแอป */
+    .container {
+      max-width: 480px;
+      margin: auto;
+      padding: 16px;
+    }
+
+    /* 🧊 card */
+    .card {
+      background: white;
+      padding: 20px;
+      border-radius: 20px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+      margin-bottom: 16px;
+      transition: all 0.2s ease;
+    }
+
+    /* 🏷 title */
+    h2 {
+      text-align: center;
+      margin-bottom: 16px;
+      font-size: 20px;
+    }
+
+    /* 🔘 ปุ่ม */
+    button {
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    /* hover (เฉพาะ PC) */
+    @media (hover: hover) {
+      button:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 14px rgba(0, 0, 0, 0.15);
+      }
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    /* 🎨 สีปุ่ม */
+    .btn-primary {
+      background: linear-gradient(135deg, #4CAF50, #43a047);
+      color: white;
+      margin-bottom: 12px;
+    }
+
+    .btn-secondary {
+      background: linear-gradient(135deg, #2196F3, #1e88e5);
+      color: white;
+      margin-top: 10px;
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #f44336, #e53935);
+      color: white;
+    }
+
+    .btn-back {
+      background: #ffffff;
+      border: 1px solid #ddd;
+      color: #333;
+      border-radius: 12px;
+      border: 1px solid #ddd;
+      transition: 0.2s;
+      margin-bottom: 10px;
+      font-size: 16px;
+      font-weight: 500;
+    }
+
+    .btn-back:active {
+      transform: scale(0.97);
+    }
+
+    /* 📦 input */
+    input+input {
+      margin-top: 12px;
+    }
+
+    select,
+    input {
+      width: 100%;
+      padding: 14px;
+      margin-top: 12px;
+      border-radius: 14px;
+      border: 1px solid #ddd;
+      font-size: 15px;
+      background: #fafafa;
+      transition: all 0.2s ease;
+      box-sizing: border-box;
+    }
+
+    /* focus สวย */
+    input:focus,
+    select:focus {
+      outline: none;
+      border: 2px solid #4CAF50;
+      background: #f1fff1;
+    }
+
+    /* 🔍 search */
+    .search-box {
+      margin-top: 12px;
+    }
+
+    /* 🧠 dropdown list ใหญ่ขึ้น */
+    #medicineList {
+      margin-top: 10px;
+      height: 48px;
+    }
+
+    /* 📋 result list */
+    .result-list {
+      background: white;
+      border-radius: 12px;
+      margin-top: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+    }
+
+    /* 🔹 item */
+    .result-item {
+      padding: 12px;
+      border-bottom: 1px solid #eee;
+      cursor: pointer;
+    }
+
+    .result-item:last-child {
+      border-bottom: none;
+    }
+
+    .result-item:hover {
+      background: #f1fff1;
+    }
+
+    /* 📱 responsive เพิ่ม */
+    @media (min-width: 768px) {
+      .container {
+        max-width: 600px;
+      }
+
+      h2 {
+        font-size: 24px;
+      }
+    }
+
+    /* ❌ ซ่อน */
+    .hidden {
+      display: none;
+    }
+
+    /* 🔥 overlay */
+    .popup-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.25);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+    }
+
+    .popup-overlay.show {
+      display: flex;
+    }
+
+    /* 🧊 กล่อง */
+    .popup-box {
+      width: 85%;
+      max-width: 320px;
+      background: white;
+      padding: 20px;
+      border-radius: 20px;
+      text-align: center;
+      font-family: 'Prompt', sans-serif;
+      animation: popupFade 0.2s ease;
+    }
+
+    /* ✨ animation */
+    @keyframes popupFade {
+      from {
+        transform: scale(0.9);
+        opacity: 0;
+      }
+
+      to {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    /* 🔘 ปุ่ม */
+    .popup-actions {
+      margin-top: 16px;
+      display: flex;
+      gap: 10px;
+    }
+
+    .popup-actions button {
+      flex: 1;
+    }
+
+    /* 🔥 icon */
+    .popup-icon {
+      font-size: 42px;
+      margin-bottom: 10px;
+    }
+
+    /* ✨ shake animation */
+    @keyframes shake {
+      0% {
+        transform: translateX(0);
+      }
+
+      25% {
+        transform: translateX(-4px);
+      }
+
+      50% {
+        transform: translateX(4px);
+      }
+
+      75% {
+        transform: translateX(-4px);
+      }
+
+      100% {
+        transform: translateX(0);
+      }
+    }
+
+    /* 🎯 ใช้กับ error */
+    .shake {
+      animation: shake 0.3s ease;
+    }
+
+    /* ✨ success bounce */
+    @keyframes pop {
+      0% {
+        transform: scale(0.7);
+        opacity: 0;
+      }
+
+      80% {
+        transform: scale(1.1);
+      }
+
+      100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    .pop {
+      animation: pop 0.3s ease;
+    }
+
+    /* 🧱 ฟอร์ม */
+    .form-group {
+      margin-top: 12px;
+    }
+
+    /* 📦 wrapper กันชนขอบ */
+    .form-container {
+      padding: 4px 6px;
+    }
+
+    /* 🔘 กลุ่มปุ่ม */
+    .button-group {
+      margin-top: 18px;
+    }
+
+    .button-group button+button {
+      margin-top: 10px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      margin-bottom: -12px;
+      color: #555;
+    }
+
+    .popup-box button {
+      font-family: 'Prompt', sans-serif;
+    }
+
+    body,
+    button,
+    input,
+    select,
+    textarea {
+      font-family: 'Prompt', sans-serif;
+    }
+
+    .loading-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+
+      background: rgba(0, 0, 0, 0.25);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .loading-overlay.show {
+      display: flex;
+    }
+
+    .loading-box {
+      background: white;
+      padding: 20px;
+      border-radius: 20px;
+      text-align: center;
+    }
+
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid #eee;
+      border-top: 4px solid #4CAF50;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: auto;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .loading-text {
+      margin-top: 10px;
+      font-size: 14px;
+      color: #555;
+    }
+
+    .btn-cancel {
+      background: #f1f3f5;
+      color: #555;
+      border-radius: 12px;
+      border: 1px solid #ddd;
+      font-weight: 500;
+    }
+
+    .btn-cancel:active {
+      transform: scale(0.97);
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+
+    <!-- 🟢 หน้าแรก -->
+    <div id="homePage">
+      <h2>จัดการรายการยา</h2>
+
+      <div class="card">
+        <button class="btn-primary" onclick="goToAdd()">➕ เพิ่มยา</button>
+        <button class="btn-secondary" onclick="goToEdit()">✏️ แก้ไขรายการยา</button>
+      </div>
+    </div>
+
+    <!-- 🟢 หน้าเพิ่มยา -->
+    <div id="addPage" class="hidden">
+      <button class="btn-back" onclick="goHome()">‹‹‹ ย้อนกลับ</button>
+
+      <div class="card">
+        <h3>เพิ่มยา</h3>
+
+        <select id="addType" onchange="showAddForm()">
+          <option value="">-- เลือกประเภทยา --</option>
+          <option value="Medicine_Tablet">ยาเม็ด</option>
+          <option value="Medicine_Liquid">ยาน้ำ</option>
+        </select>
+
+        <div id="addForm" class="hidden form-container">
+
+          <div class="form-group">
+            <input id="addName" placeholder="ชื่อยา" autocomplete="off">
+          </div>
+
+          <div class="form-group">
+            <input id="addMin" type="number" placeholder="หน่วย/กล่อง" autocomplete="off">
+          </div>
+
+          <div class="form-group">
+            <input id="addMax" type="number" placeholder="อัตราการใช้" autocomplete="off">
+          </div>
+
+          <div class="button-group">
+            <button class="btn-primary" onclick="submitAdd()">💾 บันทึก</button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- 🟢 หน้าแก้ไข -->
+    <div id="editPage" class="hidden">
+      <button class="btn-back" onclick="goHome()">‹‹‹ ย้อนกลับ</button>
+
+      <div class="card">
+        <h3>แก้ไขรายการยา</h3>
+
+        <select id="editType" onchange="loadData()">
+          <option value="">-- เลือกประเภทยา --</option>
+          <option value="Medicine_Tablet">ยาเม็ด</option>
+          <option value="Medicine_Liquid">ยาน้ำ</option>
+        </select>
+
+        <!-- 🔍 ค้นหา -->
+        <input class="search-box" id="searchInput" placeholder="เลือกประเภทยาก่อน..." disabled oninput="filterList()"
+          autocomplete="off">
+
+        <div id="resultList" class="result-list hidden"></div>
+
+        <!-- 🧾 ฟอร์ม -->
+        <div id="editForm" class="hidden form-container">
+
+          <div class="form-group">
+            <label>ชื่อยา</label>
+            <input id="editName" autocomplete="off">
+          </div>
+
+          <div class="form-group">
+            <label>หน่วย/กล่อง</label>
+            <input id="editMin" type="number" autocomplete="off">
+          </div>
+
+          <div class="form-group">
+            <label>อัตราการใช้</label>
+            <input id="editMax" type="number" autocomplete="off">
+          </div>
+
+          <div class="button-group">
+            <button class="btn-primary" onclick="updateMedicine()">💾 บันทึก</button>
+            <button class="btn-danger" onclick="deleteMedicine()">🗑 ลบยา</button>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- 🔥 Popup -->
+  <div id="popupOverlay" class="popup-overlay hidden">
+    <div class="popup-box">
+      <div id="popupIcon" class="popup-icon">✅</div>
+      <div id="popupText">ข้อความ</div>
+
+      <div class="popup-actions">
+        <button id="popupCancel" class="btn-back hidden">ยกเลิก</button>
+        <button id="popupOk" class="btn-primary">ตกลง</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="loadingOverlay" class="loading-overlay hidden">
+    <div class="loading-box">
+      <div class="spinner"></div>
+      <div class="loading-text">กำลังบันทึก...</div>
+    </div>
+  </div>
+
+  <script>
+
+    const API_URL = "https://script.google.com/macros/s/AKfycbyKx2SPPvQ_MRKWTkyYXqGG-nEklgos4-ts0znr59SNIcMt3ik7JIU_fIBXiTXEh2O1lQ/exec";
+
+    let medicines = [];
+    let selectedRow = null;
+
+    // ================= NAV =================
+
+    function goHome() {
+      // ✅ เคลียร์ทุกฟอร์มก่อน
+      clearAddForm();
+      clearEditForm();
+
+      // ✅ reset dropdown
+      document.getElementById("addType").value = "";
+      document.getElementById("editType").value = "";
+
+      // ✅ reset search
+      document.getElementById("searchInput").value = "";
+      document.getElementById("searchInput").disabled = true;
+      document.getElementById("searchInput").placeholder = "เลือกประเภทยาก่อน...";
+
+      // ✅ ซ่อน form
+      document.getElementById("addForm").classList.add("hidden");
+      document.getElementById("editForm").classList.add("hidden");
+      document.getElementById("resultList").classList.add("hidden");
+
+      // ✅ reset state
+      medicines = [];
+      selectedRow = null;
+
+      // 👉 ค่อยกลับหน้า
+      hideAll();
+      document.getElementById("homePage").classList.remove("hidden");
+    }
+
+    function goToAdd() {
+      hideAll();
+      document.getElementById("addPage").classList.remove("hidden");
+    }
+
+    function goToEdit() {
+      hideAll();
+      document.getElementById("editPage").classList.remove("hidden");
+    }
+
+    function hideAll() {
+      document.getElementById("homePage").classList.add("hidden");
+      document.getElementById("addPage").classList.add("hidden");
+      document.getElementById("editPage").classList.add("hidden");
+    }
+
+    function showAddForm() {
+      const type = document.getElementById("addType").value;
+      document.getElementById("addForm").classList.toggle("hidden", !type);
+    }
+
+    // ================= API CORE =================
+
+    async function callAPI(data) {
+      await fetch(API_URL, {
+        method: "POST",
+        mode: "no-cors",
+        body: JSON.stringify(data)
+      });
+
+      return "success";
+    }
+
+    // ================= ADD =================
+
+    async function submitAdd() {
+      const btn = event.target;
+      btn.disabled = true;
+
+      showLoading("กำลังบันทึก...");
+
+      try {
+        const type = document.getElementById("addType").value;
+        const name = document.getElementById("addName").value;
+        const min = document.getElementById("addMin").value;
+        const max = document.getElementById("addMax").value;
+
+        if (!type || !name) {
+          hideLoading();
+          btn.disabled = false;
+          await showPopup("กรอกข้อมูลให้ครบ", "error");
+          return;
+        }
+
+        await callAPI({
+          action: "addMedicine",
+          sheetName: type,
+          name,
+          min: Number(min),
+          max: Number(max)
+        });
+
+        hideLoading();
+        await showPopup("เพิ่มยาเรียบร้อย", "success");
+
+        clearAddForm();
+        document.getElementById("addType").value = "";
+        document.getElementById("addForm").classList.add("hidden");
+
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    // ================= LOAD =================
+
+    async function loadData() {
+      const type = document.getElementById("editType").value;
+      const search = document.getElementById("searchInput");
+
+      // ❌ กรณียังไม่เลือกประเภท
+      if (!type) {
+        // 🔥 เคลียร์ทั้งหมด
+        medicines = [];
+        selectedRow = null;
+
+        // 🔒 ปิด search
+        search.value = "";
+        search.disabled = true;
+        search.placeholder = "เลือกประเภทยาก่อน...";
+
+        // 🙈 ซ่อน form + list
+        document.getElementById("editForm").classList.add("hidden");
+        document.getElementById("resultList").classList.add("hidden");
+
+        return;
+      }
+
+      // 🔒 1. ปิด search ก่อน
+      search.disabled = true;
+      search.value = "";
+      search.placeholder = "กำลังโหลดรายการยา...";
+
+      // 🙈 2. ซ่อน form + list
+      document.getElementById("editForm").classList.add("hidden");
+      document.getElementById("resultList").classList.add("hidden");
+
+      // 🔄 reset state
+      selectedRow = null;
+      medicines = [];
+
+      try {
+        // ⏳ 3. โหลดข้อมูล
+        const res = await fetch(`${API_URL}?action=getMedicines&sheetName=${type}`);
+        medicines = await res.json();
+
+        // ✅ 4. เปิด search
+        search.disabled = false;
+        search.placeholder = "พิมพ์ชื่อยา...";
+
+      } catch (err) {
+        console.error(err);
+
+        await showPopup("โหลดข้อมูลไม่สำเร็จ", "error");
+
+        search.placeholder = "โหลดไม่สำเร็จ";
+      }
+    }
+
+    // ================= RENDER LIST =================
+
+    function renderList(list) {
+      const select = document.getElementById("medicineList");
+      select.innerHTML = "";
+
+      list.forEach(m => {
+        const opt = document.createElement("option");
+        opt.value = m.rowIndex;
+        opt.textContent = m.name;
+        select.appendChild(opt);
+      });
+    }
+
+    // ================= SEARCH =================
+
+    function filterList() {
+      const searchInput = document.getElementById("searchInput");
+
+      if (searchInput.disabled) return; // 🔥 กันเลย
+
+      const keyword = document.getElementById("searchInput").value.toLowerCase();
+      const resultBox = document.getElementById("resultList");
+
+      if (!keyword) {
+        resultBox.classList.add("hidden");
+        return;
+      }
+
+      const filtered = medicines.filter(m => {
+        return m.name && m.name.toString().toLowerCase().includes(keyword);
+      });
+
+      resultBox.innerHTML = "";
+
+      filtered.forEach(m => {
+        const div = document.createElement("div");
+        div.className = "result-item";
+        div.textContent = m.name;
+
+        div.onclick = () => selectMedicine(m);
+
+        resultBox.appendChild(div);
+      });
+
+      resultBox.classList.remove("hidden");
+    }
+
+    // ================= SELECT =================
+
+    function selectMedicine(data) {
+      selectedRow = data.rowIndex;
+
+      document.getElementById("editForm").classList.remove("hidden");
+
+      document.getElementById("editName").value = data.name;
+      document.getElementById("editMin").value = data.min;
+      document.getElementById("editMax").value = data.max;
+
+      // 🔥 ใส่ชื่อในช่อง search
+      document.getElementById("searchInput").value = data.name;
+
+      // 🔥 ซ่อน list
+      document.getElementById("resultList").classList.add("hidden");
+    }
+
+    // ================= UPDATE =================
+
+    async function updateMedicine() {
+      const btn = event.target;
+      btn.disabled = true;
+
+      showLoading("กำลังบันทึก...");
+
+      try {
+        const type = document.getElementById("editType").value;
+
+        await callAPI({
+          action: "updateMedicine",
+          sheetName: type,
+          rowIndex: selectedRow,
+          name: editName.value,
+          min: Number(editMin.value),
+          max: Number(editMax.value)
+        });
+
+        hideLoading();
+        await showPopup("บันทึกสำเร็จ", "success");
+
+        clearEditForm();
+        document.getElementById("editType").value = "";
+
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    // ================= DELETE =================
+
+    async function deleteMedicine() {
+      const ok = await showPopup("ยืนยันการลบ?", "confirm");
+      if (!ok) return;
+
+      const btn = event.target;
+      btn.disabled = true;
+
+      showLoading("กำลังลบ...");
+
+      try {
+        const type = document.getElementById("editType").value;
+
+        await callAPI({
+          action: "deleteMedicine",
+          sheetName: type,
+          rowIndex: selectedRow
+        });
+
+        hideLoading();
+        await showPopup("ลบเรียบร้อย 🗑", "success");
+
+        clearEditForm();
+
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function showPopup(message, type = "success") {
+      return new Promise((resolve) => {
+        const overlay = document.getElementById("popupOverlay");
+        const text = document.getElementById("popupText");
+        const icon = document.getElementById("popupIcon");
+        const okBtn = document.getElementById("popupOk");
+        const cancelBtn = document.getElementById("popupCancel");
+
+        text.innerText = message;
+
+        // 🎯 reset animation
+        icon.classList.remove("shake", "pop");
+
+        // 🎨 เปลี่ยน icon ตาม type
+        if (type === "success") {
+          icon.innerText = "✅";
+          icon.classList.add("pop");
+          cancelBtn.classList.add("hidden");
+        }
+
+        if (type === "error") {
+          icon.innerText = "❌";
+          icon.classList.add("shake");
+          cancelBtn.classList.add("hidden");
+        }
+
+        if (type === "confirm") {
+          icon.innerText = "⚠️";
+          cancelBtn.classList.remove("hidden");
+        }
+
+        overlay.classList.add("show");
+
+        okBtn.onclick = () => {
+          overlay.classList.remove("show");
+          resolve(true);
+        };
+
+        cancelBtn.onclick = () => {
+          overlay.classList.remove("show");
+          resolve(false);
+        };
+
+        overlay.onclick = (e) => {
+          if (e.target === overlay) {
+            overlay.classList.remove("show");
+            resolve(false);
+          }
+        };
+      });
+    }
+
+    function clearAddForm() {
+      document.getElementById("addName").value = "";
+      document.getElementById("addMin").value = "";
+      document.getElementById("addMax").value = "";
+    }
+
+    function clearEditForm() {
+      document.getElementById("editName").value = "";
+      document.getElementById("editMin").value = "";
+      document.getElementById("editMax").value = "";
+      document.getElementById("searchInput").value = "";
+
+      document.getElementById("editForm").classList.add("hidden");
+    }
+
+    function showLoading(text = "กำลังบันทึก...") {
+      const overlay = document.getElementById("loadingOverlay");
+      overlay.querySelector(".loading-text").innerText = text;
+      overlay.classList.add("show");
+    }
+
+    function hideLoading() {
+      document.getElementById("loadingOverlay").classList.remove("show");
+    }
+
+    document.getElementById("addType").value = "";
+    document.getElementById("searchInput").disabled = true;
+    document.getElementById("searchInput").placeholder = "เลือกประเภทยาก่อน...";
+
+  </script>
+
+</body>
+
+</html>
